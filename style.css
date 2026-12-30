@@ -157,3 +157,10 @@ h2.sm{font-size:26px;margin-bottom:10px}.split{display:grid;grid-template-column
 
 .slide>p small{display:block;font:400 15px/1.35 Figtree,sans-serif;margin-top:4px}.slide:not(.crest)>img{object-position:50% 30%}
 @media(min-width:721px){.hero .in{grid-template-columns:1fr 1.15fr}}
+
+/* scores as one table */
+.portal table.marks{table-layout:fixed;border:1.5px solid #9299c9;font-size:16px}.marks thead th{position:sticky;top:67px;z-index:2;background:var(--blue);color:#fff;text-align:center;padding:9px 4px!important;font-size:15px;line-height:1.2;border:1px solid #6a72bd}.marks thead th:first-child{text-align:left;padding-left:12px!important;width:34%}.marks thead small{display:block;font-weight:400;font-size:13px}
+.portal .marks tr.kid{display:table-row}.portal .marks tbody th,.portal .marks tbody td{border:1px solid var(--line);padding:0}.portal .marks tbody th{padding:8px 6px 8px 12px;line-height:1.2;overflow-wrap:anywhere}.marks tbody tr:nth-child(even){background:#f6f7fd}
+.marks .kid input{border:0;border-radius:0;background:none;width:100%;min-height:52px;font-size:18px;display:block}.marks .kid input:focus{outline:3px solid var(--gold);outline-offset:-3px;background:#fff}.marks .kid input:disabled{color:#5b608c;background:#eceef8}.marks .kid input.over{background:#fbd9d9;color:#a80f16}.marks td:last-child{text-align:center}.marks thead th:last-child{width:16%}
+@media(max-width:600px){.portal table.marks{font-size:15px}.marks thead th:first-child{width:32%;padding-left:8px!important}.portal .marks tbody th{padding-left:8px;font-size:15px}.marks thead th{font-size:14px}}
+.excel{margin-top:34px}@media(max-width:600px){.three{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.three>:last-child{grid-column:1/-1}.marks .kid output{font-size:18px}}
