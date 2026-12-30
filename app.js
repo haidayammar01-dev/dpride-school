@@ -47,7 +47,7 @@ $('#pause').onclick = () => { still = !still; play(); };
 function slides() {
   const pics = photos.filter(m => m.kind === 'image').slice(0, 10), crest = $('#stage .crest');
   $$('#stage .slide:not(.crest)').forEach(x => x.remove());
-  $('#pause').insertAdjacentHTML('beforebegin', pics.map(m => `<div class="slide"><img alt="${esc(m.caption || 'Life at Dpride')}" src="${esc(pic(m, 1200))}">${m.caption ? `<p>${esc(m.caption)}</p>` : ''}</div>`).join('') + (demo ? spaces.slice(0, Math.max(0, 3 - pics.length)).map(([t]) => `<div class="slide ph"><b>${t}</b>Your photo plays here</div>`).join('') : ''));
+  $('#pause').insertAdjacentHTML('beforebegin', pics.map(m => `<div class="slide"><img alt="${esc(m.caption || 'Life at Dpride')}" src="${esc(pic(m, 1200))}">${m.caption ? `<p>${esc(m.caption)}${m.about ? `<small>${esc(m.about)}</small>` : ''}</p>` : ''}</div>`).join('') + (demo ? spaces.slice(0, Math.max(0, 3 - pics.length)).map(([t]) => `<div class="slide ph"><b>${t}</b>Your photo plays here</div>`).join('') : ''));
   crest.hidden = pics.length >= 3; crest.classList.toggle('slide', !crest.hidden);
   at0 = 0; $$('#stage .slide').forEach((x, i) => x.classList.toggle('on', !i)); play();
 }
@@ -196,10 +196,10 @@ let dirty = false, xl;
 const excel = () => xl ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = () => ok(XLSX); s.onerror = () => { xl = null; no(new Error('The Excel tool did not load. Check your internet and try again.')); }; document.head.append(s); });
 addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
 function staffHome(tab) {
-  const admin = me.role === 'Admin', tabs = admin ? { Website: websiteTab, Scores: scoresTab, Publish: publishTab, 'Pupils and codes': pupilsTab, 'Teacher logins': teachersTab, Messages: messagesTab, Settings: settingsTab } : { Scores: scoresTab };
+  const admin = me.role === 'Admin', tabs = admin ? { Website: websiteTab, Calendar: calendarTab, Scores: scoresTab, Publish: publishTab, 'Pupils and codes': pupilsTab, 'Teacher logins': teachersTab, Messages: messagesTab, Settings: settingsTab } : { Scores: scoresTab, Calendar: calendarTab };
   tab = tab || Object.keys(tabs)[0]; dirty = false;
   portal.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><h1 style="margin:0">${esc(me.name)}</h1><button class="quiet" id="out">Sign out</button></div>
-    ${admin ? `<div class="tabs" role="tablist">${Object.keys(tabs).map(t => `<button role="tab" aria-selected="${t === tab}">${t}</button>`).join('')}</div>` : '<br>'}<div id="pane"></div>`;
+    ${`<div class="tabs" role="tablist">${Object.keys(tabs).map(t => `<button role="tab" aria-selected="${t === tab}">${t}</button>`).join('')}</div>`}<div id="pane"></div>`;
   $('#out').onclick = () => { call('logout').catch(() => {}); token = ''; me = null; dirty = false; staffPage(); };
   $$('.tabs button').forEach(b => b.onclick = async () => { if (dirty && !await saveScores()) return; staffHome(b.textContent); });
   tabs[tab]($('#pane'));
@@ -387,19 +387,19 @@ async function sendFile(file, caption, about = '') {
 }
 let webPart = 'photos';
 async function websiteTab(pane, done = '') {
-  const parts = { photos: ['Add photos', 'Photos or a short clip'], dates: ['Add a date', 'Put it on the calendar'], notes: ['Post a note', 'News for parents'], info: ['Edit info', 'Words, times, phone'] };
+  const parts = { photos: ['Add photos', 'Photos or a short clip'], notes: ['Post a note', 'News for parents'], info: ['Edit info', 'Words, times, phone'] };
   pane.innerHTML = `<div class="tiles">${Object.entries(parts).map(([k, [a, b]]) => `<button data-part="${k}" aria-pressed="${k === webPart}"><b>${a}</b>${b}</button>`).join('')}</div><div id="part"></div>`;
   $$('[data-part]', pane).forEach(b => b.onclick = () => { webPart = b.dataset.part; websiteTab(pane); });
   const el = $('#part'), again = t => websiteTab(pane, t);
   const d = await load(el, async () => ({ ...await call('board'), photos: await call('media') })); if (!d) return;
-  ({ photos: photosPart, dates: datesPart, notes: notesPart, info: infoPart })[webPart](el, d, again);
+  ({ photos: photosPart, notes: notesPart, info: infoPart })[webPart](el, d, again);
   if (done) say($('#em', el) || $('.msg', el), done, 'good');
 }
 const twice = (b, word, job) => { let sure = false; b.onclick = () => { if (!sure) { sure = true; b.textContent = word; return; } job(); }; };
 function photosPart(el, d, again) {
   el.innerHTML = `<form class="box"><h3>Add photos or a clip</h3><p style="margin-top:8px">Choose from the phone. You can pick many at once, and each one is made small for you. They play at the top of the home page and go into the gallery. Only use children whose parents have agreed.</p>
       <label class="choose" for="ph"><span id="picked">Choose photos</span><input id="ph" type="file" accept="image/*,video/mp4,video/quicktime" multiple></label>
-      <div id="peek" class="peek"></div><label for="cap">Which event is this?</label><input id="cap" maxlength="90" list="evs" placeholder="For example, Cultural day 2026"><datalist id="evs">${[...new Set(d.photos.map(m => m.caption).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('')}</datalist><label for="abt" style="margin-top:14px">Description</label><textarea id="abt" maxlength="300" style="min-height:80px" placeholder="What is happening in these photos?"></textarea><button style="margin-top:14px">Put on the website</button><p class="msg" role="status"></p></form>
+      <div id="peek" class="peek"></div><label for="cap">Which event is this?</label><input id="cap" required maxlength="90" list="evs" placeholder="For example, Cultural day 2026"><datalist id="evs">${[...new Set(d.photos.map(m => m.caption).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('')}</datalist><label for="abt" style="margin-top:14px">Describe what happened, so parents know</label><textarea id="abt" required maxlength="300" style="min-height:80px" placeholder="What is happening in these photos?"></textarea><button style="margin-top:14px">Put on the website</button><p class="msg" role="status"></p></form>
     <h3>On the website now</h3>${d.photos.length ? `<div class="mine">${d.photos.map(m => `<div>${m.kind === 'video' ? '<span class="clip">Clip</span>' : `<img loading="lazy" alt="${esc(m.caption)}" src="${esc(pic(m, 400))}">`}<small><b>${esc(m.caption || 'Around the school')}</b><br>${esc(m.about || 'No description')}</small><button class="quiet" data-ed="${esc(m.id)}">Change</button><button class="quiet" data-id="${esc(m.id)}">Remove</button></div>`).join('')}</div>` : '<p style="margin-top:10px">No photos yet.</p>'}`;
   const inp = $('#ph'); let left = [];
   inp.onchange = () => { left = [...inp.files]; $('#picked').textContent = left.length ? `${left.length} chosen. Tap to change` : 'Choose photos'; $('#peek').innerHTML = ''; left.slice(0, 12).forEach(f => { if (!f.type.startsWith('image/')) return; const i = new Image(); i.src = URL.createObjectURL(f); i.alt = ''; $('#peek').append(i); }); };
@@ -417,8 +417,17 @@ function photosPart(el, d, again) {
   });
   $$('[data-id]', el).forEach(b => twice(b, 'Yes, remove', async () => { if (await busy(b, $('.msg', el), 'Removing…', async () => { await call('removePhoto', { id: b.dataset.id }); })) { board(); again('Removed'); } }));
 }
+// The school calendar as staff see it. Teachers can add and change; only the admin removes.
+async function calendarTab(pane, done = '') {
+  const d = await load(pane, () => call('board')); if (!d) return;
+  pane.innerHTML = '<div id="part"></div><h3 id="soonh" style="margin:34px 0 0">Coming up</h3><div class="dates" id="soon" style="margin-top:12px"></div>';
+  datesPart($('#part'), d, t => calendarTab(pane, t));
+  $('#soon').innerHTML = d.events.filter(e => e.end >= iso(new Date())).map(row).join('') || '<p>Nothing is planned yet.</p>';
+  if (done) say($('#em'), done, 'good');
+}
 const listed = (el, from, again, edit) => $$('[data-id]', el).forEach(x => {
   $('.edit', x).onclick = () => { edit(x.dataset.id); $('form', el).scrollIntoView({ block: 'center' }); };
+  if (from === 'Events' && me.role !== 'Admin') return $('.rm', x).remove();
   twice($('.rm', x), 'Yes, remove', async () => { if (await busy($('.rm', x), $('.msg', x), 'Removing…', async () => { await call('removeItem', { from, id: x.dataset.id }); })) { board(); again('Removed'); } });
 });
 const line = (id, h, p) => `<div class="cls" data-id="${esc(id)}"><div><h3>${esc(h)}</h3><p>${esc(p)}</p></div><div class="row"><button class="quiet edit">Change</button><button class="quiet rm">Remove</button></div><p class="msg" role="status"></p></div>`;
